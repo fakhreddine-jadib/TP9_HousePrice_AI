@@ -31,7 +31,14 @@ jobs:
         run: docker run -d --name hp -p 8000:8000 housepriceai:ci
       - name: Smoke test (le service répond)
         run: |
-          curl -f --retry 10 --retry-delay 2 --retry-connrefused http://localhost:8000/health | grep -q '"status":"ok"'
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8000/health | grep -q '"status":"ok"'; then
+              echo "API ready!"
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
       - name: Afficher les logs du conteneur
         if: always()
         run: docker logs hp
